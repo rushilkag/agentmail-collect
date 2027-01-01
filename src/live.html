@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Venue quotes</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #181d24;
+        --muted: #65707d;
+        --line: #e3e6ea;
+        --blue: #285ec8;
+        --tint: #f0f5ff;
+        --green: #107550;
+      }
+      body {
+        margin: 0;
+        background: white;
+        color: var(--ink);
+        font:
+          15px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Helvetica Neue",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(92%, 1250px);
+        margin: clamp(24px, 6vh, 72px) auto;
+      }
+      header,
+      .bar,
+      .line,
+      .meta,
+      output,
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .bar,
+      .line {
+        justify-content: space-between;
+      }
+      header {
+        margin-bottom: 32px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 3vw, 40px);
+        font-weight: 650;
+        letter-spacing: -0.047em;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.035em;
+        font-weight: 620;
+      }
+      h3 {
+        font-size: 17px;
+        letter-spacing: -0.022em;
+        overflow-wrap: anywhere;
+      }
+      .meta,
+      time,
+      small,
+      summary {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .meta {
+        margin-top: 7px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      output {
+        font-size: 13px;
+        font-weight: 550;
+        color: var(--green);
+        gap: 7px;
+      }
+      output:before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 100%;
+        background: currentColor;
+        box-shadow: 0 0 0 3px #e4f8ef;
+      }
+      output.off {
+        color: #975609;
+      }
+      output.off:before {
+        box-shadow: none;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      summary {
+        cursor: pointer;
+      }
+      button {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+      }
+      button:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+      button:hover {
+        color: var(--blue);
+      }
+      .copy,
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid #dce0e6;
+        border-radius: 8px;
+        padding: 7px 12px;
+        box-shadow: 0 1px 2px #16253c08;
+      }
+      .copy {
+        font-size: 14px;
+        padding: 10px 14px;
+      }
+      .copy svg {
+        color: var(--muted);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.85fr) minmax(310px, 1fr);
+        gap: clamp(26px, 4vw, 64px);
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        font-size: clamp(15px, 1.3vw, 18px);
+        table-layout: fixed;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 0 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        background: #f7f8fa;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 500;
+        height: 44px;
+        border-top: 1px solid var(--line);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        width: 30%;
+      }
+      th:last-child {
+        width: 25%;
+      }
+      th:nth-child(3) {
+        width: 18%;
+      }
+      th:nth-child(2) {
+        width: 27%;
+      }
+      td {
+        height: clamp(54px, 7vh, 70px);
+        letter-spacing: -0.018em;
+        overflow-wrap: anywhere;
+      }
+      td:first-child {
+        font-weight: 600;
+      }
+      td button {
+        width: 100%;
+        padding: 12px 0;
+        text-align: inherit;
+        letter-spacing: inherit;
+      }
+      td button:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      td:empty:before {
+        content: "—";
+        color: #afb7c3;
+      }
+      tr.selected {
+        background: var(--tint);
+      }
+      .selected td:first-child,
+      .item.active {
+        box-shadow: inset 3px 0 var(--blue);
+      }
+      td.yes {
+        color: var(--green);
+      }
+      td.no,
+      .error {
+        color: #ad3e2f;
+      }
+      .changed {
+        animation: glow 1.7s;
+      }
+      @keyframes glow {
+        from,
+        25% {
+          background: #d5f8e8;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .changed {
+          animation: none;
+        }
+      }
+      aside {
+        min-width: 0;
+      }
+      aside .bar {
+        height: 44px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      #count {
+        color: var(--muted);
+        font-size: 14px;
+        margin-left: 6px;
+        font-weight: 450;
+      }
+      .item {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 15px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .item:hover {
+        background: #f8f9fc;
+        color: var(--ink);
+      }
+      .item.active {
+        background: var(--tint);
+      }
+      .item strong,
+      .snippet {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+      .item strong {
+        font-size: 15px;
+        letter-spacing: -0.015em;
+        font-weight: 600;
+      }
+      .snippet {
+        color: var(--muted);
+        margin: 4px 0 6px;
+        font-size: 14px;
+      }
+      time {
+        white-space: nowrap;
+        font-size: 12px;
+      }
+      .state {
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 550;
+      }
+      .state.review,
+      .state.failed,
+      .state.multiple {
+        color: #9a580a;
+      }
+      .state.reading,
+      .state.queued {
+        color: var(--blue);
+      }
+      .reading:before {
+        display: inline-block;
+        content: "";
+        width: 9px;
+        height: 9px;
+        border: 1.5px solid;
+        border-right-color: transparent;
+        border-radius: 100%;
+        animation: spin 0.8s linear infinite;
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      article {
+        margin-top: 32px;
+        scroll-margin: 18px;
+      }
+      article .bar {
+        margin-bottom: 15px;
+      }
+      .actions {
+        gap: 8px;
+      }
+      #body {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 16px;
+        line-height: 1.65;
+        margin: 16px 0;
+      }
+      mark {
+        background: #e6f1ff;
+        color: #173a70;
+        border-radius: 3px;
+      }
+      summary {
+        margin-top: 15px;
+        overflow-wrap: anywhere;
+      }
+      details small {
+        display: block;
+        margin-top: 5px;
+        overflow-wrap: anywhere;
+      }
+      #warning,
+      #issue {
+        font-size: 14px;
+        margin-top: 12px;
+      }
+      #warning:empty,
+      #issue:empty {
+        display: none;
+      }
+      #empty {
+        margin: 22px 0;
+        color: var(--muted);
+      }
+      #follow {
+        color: var(--blue);
+        font-size: 13px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      dialog {
+        max-width: min(92%, 420px);
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 24px;
+        color: var(--ink);
+        box-shadow: 0 20px 90px #10203525;
+      }
+      dialog::backdrop {
+        background: #111b2c36;
+      }
+      label {
+        display: block;
+        margin: 16px 0;
+        font-size: 14px;
+        font-weight: 550;
+      }
+      input,
+      select {
+        display: block;
+        width: 100%;
+        margin-top: 5px;
+        border: 1px solid #cfd5dc;
+        border-radius: 7px;
+        padding: 9px;
+        background: white;
+        font-size: 16px;
+        font-weight: 400;
+      }
+      form .actions {
+        justify-content: flex-end;
+        margin-top: 18px;
+      }
+      .primary,
+      .primary:hover {
+        background: #1f4eb4;
+        color: white;
+        border-color: transparent;
+      }
+      @media (max-width: 880px) {
+        .layout {
+          grid-template-columns: 100%;
+          gap: 35px;
+        }
+        header {
+          flex-wrap: wrap;
+          gap: 16px;
+          margin-bottom: 22px;
+        }
+        article {
+          margin-top: 24px;
+        }
+        th,
+        td {
+          padding: 0 7px;
+        }
+      }
+      @media (max-width: 510px) {
+        table {
+          font-size: 14px;
+        }
+        th {
+          font-size: 12px;
+        }
+        td,
+        th {
+          padding: 0 5px;
+        }
+        th:first-child {
+          width: 31%;
+        }
+        th:nth-child(2) {
+          width: 23%;
+        }
+        th:nth-child(3) {
+          width: 17%;
+        }
+        th:last-child {
+          width: 29%;
+        }
+        td:first-child {
+          width: 31%;
+        }
+        .btn {
+          padding: 6px 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Venue quotes</h1>
+          <div class="meta">June 12 <span>·</span> <span id="total">Checking for replies…</span></div>
+        </div>
+        <button class="copy" id="copy" title="Copy inbox address">
+          <span id="address">Connecting…</span
+          ><svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1" />
+          </svg>
+        </button>
+      </header>
+      <div class="layout">
+        <section>
+          <table aria-label="June 12 quotes">
+            <thead>
+              <tr>
+                <th>Venue</th>
+                <th>Rental fee</th>
+                <th>Guests</th>
+                <th>June 12</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <article hidden>
+            <div class="bar">
+              <h2>Source email</h2>
+              <div class="actions">
+                <button id="retry" class="btn">Retry AI</button
+                ><button class="btn" id="edit">Edit quote</button>
+              </div>
+            </div>
+            <h3 id="subject"></h3>
+            <div class="meta"><span id="stamp"></span><span>·</span><span id="method"></span></div>
+            <p id="body"></p>
+            <p id="issue" class="error" role="alert"></p>
+            <details id="details">
+              <summary>Message details</summary>
+              <small id="sender"></small><small id="destination"></small>
+            </details>
+          </article>
+          <p id="warning" class="error" role="alert"></p>
+        </section>
+        <aside>
+          <div class="bar">
+            <h2>Inbox<span id="count"></span></h2>
+            <output class="off">Connecting</output>
+          </div>
+          <div class="bar" id="pinned" hidden>
+            <small>Viewing a message</small><button id="follow">Follow new mail</button>
+          </div>
+          <div id="messages"></div>
+          <p id="empty">Checking inbox…</p>
+          <details id="grouped" hidden>
+            <summary>Multi-venue emails</summary>
+            <div id="groups"></div>
+          </details>
+        </aside>
+      </div>
+    </main>
+    <dialog>
+      <form>
+        <h2>Edit quote</h2>
+        <label>Venue<input name="venue" required maxlength="100" /></label>
+        <label
+          >Rental fee ($)<input name="price" type="number" min="0" step="1" placeholder="Unknown"
+        /></label>
+        <label>Guests<input name="capacity" type="number" min="1" step="1" placeholder="Unknown" /></label>
+        <label
+          >June 12<select name="available">
+            <option value="">Unknown</option>
+            <option value="true">Available</option>
+            <option value="false">Booked</option>
+          </select></label
+        >
+        <p class="error" id="invalid" role="alert"></p>
+        <div class="actions">
+          <button type="button" id="cancel" class="btn">Cancel</button
+          ><button class="btn primary">Save quote</button>
+        </div>
+      </form>
+    </dialog>
+    <script>
+      const $ = (s) => document.querySelector(s)
+      const el = (tag, text, css) => {
+        const node = document.createElement(tag)
+        if (text != null) node.textContent = text
+        if (css) node.className = css
+        return node
+      }
+      const states = {
+        reading: "Extracting…",
+        queued: "Queued",
+        review: "Needs review",
+        ready: "✓ Extracted",
+        failed: "Extraction failed",
+        edited: "✓ Edited",
+        multiple: "Multiple venues",
+      }
+      const money = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      })
+      const date = (time, full = false) =>
+        new Date(time).toLocaleString("en-US", {
+          timeZone: "America/Chicago",
+          hour: "numeric",
+          minute: "2-digit",
+          ...(full ? { month: "short", day: "numeric", second: "2-digit", timeZoneName: "short" } : {}),
+        })
+      let data,
+        selected,
+        pinned = false,
+        version = "",
+        editing,
+        previous = new Map(),
+        revision = 0
+      const current = () => data.messages.find((m) => m.id === selected)
+      function choose(id) {
+        pinned = !!id
+        selected = id
+        render()
+        if (id && matchMedia("(max-width:880px)").matches) $("article").scrollIntoView({ block: "start" })
+      }
+      function render() {
+        const single = data.messages.filter((m) => m.state !== "multiple")
+        const groups = data.messages.filter((m) => m.state === "multiple")
+        if (!pinned && !dialog.open)
+          selected = (single.find((m) => m.state === "reading") || single[0] || groups[0])?.id
+        const mail = current()
+        $("#pinned").hidden = !pinned
+        $("#count").textContent = single.length
+        const unknown = data.rows.filter((r) => r.available == null).length
+        $("#total").textContent =
+          data.rows.filter((r) => r.available).length +
+          " of " +
+          data.rows.length +
+          " venues available" +
+          (unknown ? " · " + unknown + " unconfirmed" : "")
+        const body = $("tbody")
+        body.replaceChildren()
+        for (const row of data.rows) {
+          const tr = el("tr")
+          if (selected && (row.messageId === selected || Object.values(row.source).includes(selected)))
+            tr.className = "selected"
+          const value = JSON.stringify(row)
+          if (previous.get(row.name) !== value && (previous.has(row.name) || version))
+            tr.classList.add("changed")
+          previous.set(row.name, value)
+          for (const key of ["name", "price", "capacity", "available"]) {
+            const cell = el("td"),
+              v = row[key],
+              id = row.source[key] || row.messageId
+            if (v !== null) {
+              const text =
+                key === "price"
+                  ? money.format(v)
+                  : key === "available"
+                    ? v
+                      ? "Available"
+                      : "Booked"
+                    : String(v)
+              if (key === "available") cell.className = v ? "yes" : "no"
+              if (id) {
+                const btn = el("button", text)
+                btn.title = "View source email for " + row.name
+                btn.onclick = () => choose(id)
+                cell.append(btn)
+              } else cell.textContent = text
+            }
+            tr.append(cell)
+          }
+          body.append(tr)
+        }
+        $("#empty").hidden = !!single.length
+        $("#empty").textContent = data.lastSync ? "Waiting for the first email…" : "Checking inbox…"
+        $("#grouped").hidden = !groups.length
+        for (const [items, target] of [
+          [single, "#messages"],
+          [groups, "#groups"],
+        ]) {
+          $(target).replaceChildren(
+            ...items.map((m) => {
+              const btn = el("button", null, "item" + (m.id === selected ? " active" : ""))
+              btn.setAttribute("aria-pressed", m.id === selected)
+              const top = el("span", null, "line")
+              top.append(el("strong", m.subject), el("time", date(m.timestamp)))
+              btn.append(
+                top,
+                el("p", m.text || "No plain text", "snippet"),
+                el("span", states[m.state], "state " + m.state),
+              )
+              btn.onclick = () => choose(m.id)
+              return btn
+            }),
+          )
+        }
+        $("article").hidden = !mail
+        if (!mail) return
+        if ($("#details").dataset.id !== mail.id) $("#details").open = false
+        $("#details").dataset.id = mail.id
+        $("#subject").textContent = mail.subject
+        $("#stamp").textContent = date(mail.timestamp, true)
+        $("#method").textContent = [states[mail.state], mail.engine].filter(Boolean).join(" · ")
+        $("#sender").textContent = "From " + mail.sender
+        $("#destination").textContent = "To " + data.inbox
+        $("#issue").textContent =
+          mail.error ||
+          (mail.state === "review"
+            ? "Check the message and enter the confirmed fields."
+            : mail.state === "multiple"
+              ? "Separate venue replies are tracked individually. This summary is excluded."
+              : "")
+        $("#retry").hidden =
+          !["failed", "review", "ready"].includes(mail.state) || !mail.text || mail.text.length > 8000
+        $("#edit").hidden = ["multiple", "reading", "queued"].includes(mail.state)
+        const facts = mail.facts
+        $("#body").replaceChildren(
+          ...mail.text
+            .split(/(\$?\b\d[\d,]*\b|\b(?:fully booked|not available|available|booked|unavailable)\b)/gi)
+            .map((part) => {
+              const num = Number(part.replace(/[$,]/g, ""))
+              const hit =
+                facts &&
+                ((part.startsWith("$") && num === facts.price) ||
+                  (num === facts.capacity && num > 0) ||
+                  (facts.available === true && /^available$/i.test(part)) ||
+                  (facts.available === false &&
+                    /^(fully booked|booked|not available|unavailable)$/i.test(part)))
+              return hit ? el("mark", part) : document.createTextNode(part)
+            }),
+        )
+      }
+      $("#follow").onclick = () => choose(null)
+      $("#copy").onclick = async () => {
+        if (!data) return
+        try {
+          await navigator.clipboard.writeText(data.inbox)
+          $("#address").textContent = "Address copied"
+          setTimeout(() => ($("#address").textContent = data.inbox), 1400)
+        } catch {
+          $("#warning").textContent = "Select the inbox address to copy it."
+        }
+      }
+      function status(label, off) {
+        $("output").textContent = label
+        $("output").classList.toggle("off", off)
+      }
+      async function refresh() {
+        const ticket = ++revision
+        try {
+          const r = await fetch("/quotes", { signal: AbortSignal.timeout(6000) })
+          if (!r.ok) throw Error()
+          const next = await r.json()
+          if (ticket !== revision) return
+          if (!data) $("#address").textContent = next.inbox
+          data = next
+          status(
+            data.offline ? "Inbox offline · retrying" : data.lastSync ? "Live" : "Connecting",
+            data.offline || !data.lastSync,
+          )
+          $("output").title =
+            data.engine + (data.lastSync ? " · Last checked " + date(data.lastSync, true) : "")
+          const hash = JSON.stringify([!!data.lastSync, data.messages.map((m) => [m.id, m.state, m.version])])
+          if (hash !== version) {
+            render()
+            version = hash
+          }
+        } catch {
+          if (ticket === revision) status("Disconnected · retrying", true)
+        }
+      }
+      async function poll() {
+        await refresh()
+        setTimeout(
+          poll,
+          document.hidden
+            ? 4000
+            : data?.messages.some((m) => m.state === "reading") || data?.syncing
+              ? 400
+              : 1000,
+        )
+      }
+      poll()
+      const dialog = $("dialog"),
+        form = $("form")
+      $("#edit").onclick = () => {
+        editing = current()
+        pinned = true
+        render()
+        const facts = editing.facts || {}
+        for (const key of ["venue", "price", "capacity", "available"])
+          form.elements[key].value = facts[key] ?? ""
+        $("#invalid").textContent = ""
+        dialog.showModal()
+      }
+      $("#cancel").onclick = () => dialog.close()
+      async function change(mail, edit) {
+        const target = edit ? $("#invalid") : $("#warning")
+        target.textContent = ""
+        try {
+          const r = await fetch("/review", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: mail.id, version: mail.version, edit }),
+          })
+          if (!r.ok) {
+            target.textContent =
+              r.status === 409
+                ? "This email changed. Reopen it and try again."
+                : "Enter a venue and at least one valid quote field."
+            return
+          }
+          dialog.close()
+          pinned = true
+          selected = mail.id
+          await refresh()
+        } catch {
+          target.textContent = "Cannot reach the local server. Please retry."
+        }
+      }
+      $("#retry").onclick = () => change(current())
+      form.onsubmit = (e) => {
+        e.preventDefault()
+        const v = Object.fromEntries(new FormData(form))
+        change(editing, {
+          venue: v.venue,
+          price: v.price === "" ? null : Number(v.price),
+          capacity: v.capacity === "" ? null : Number(v.capacity),
+          available: v.available === "" ? null : v.available === "true",
+        })
+      }
+    </script>
+  </body>
+</html>

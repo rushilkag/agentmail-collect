@@ -1,0 +1,51 @@
+:root { color: #172f27; background: white; font: 16px/1.48 "Avenir Next", "Segoe UI", sans-serif; --line: #d9ded4; --green: #14553e }
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+button, textarea { color: inherit; font: inherit }
+button { cursor: pointer; background: none; border: 0 }
+button:focus-visible, textarea:focus { outline: 2px solid #478960; outline-offset: -2px }
+header { display: flex; align-items: center; gap: 18px; height: 74px; padding: 0 5vw; border-bottom: 1px solid var(--line) }
+header button, footer, label, #notice, small { font-size: 13px; color: #50675b }
+header button { margin-left: auto; border: 1px solid #bac6bb; border-radius: 7px; padding: 7px 12px }
+header button:hover { background: #e8ebdf }
+main { width: min(1140px, 90%); margin: clamp(30px, 6vh, 68px) auto }
+h1 { font: 400 clamp(40px, 5vw, 64px)/1.08 Georgia, serif; letter-spacing: -.05em }
+.intro { display: flex; align-items: center; gap: 24px; margin: 12px 0 28px; color: #50675b; font-size: 14px }
+#progress { padding-left: 24px; border-left: 1px solid #bdc5ba }
+.grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); align-items: start; gap: 24px }
+.table-frame, aside { background: white; border: 1px solid var(--line); border-radius: 13px; overflow: hidden }
+table { width: 100%; font-variant-numeric: tabular-nums; border-collapse: collapse }
+th, td { text-align: right; padding: 0; border-bottom: 1px solid #e6e9e2 }
+th { background: #ecefe7; font-weight: 500; color: #50675b; font-size: 14px; padding: 13px 17px }
+td:first-child, th:first-child { text-align: left }
+td:first-child { font-weight: 600 }
+tr:last-child td { border: none }
+td button { text-align: inherit; width: 100%; min-height: 58px; padding: 10px 17px; font-size: 15px }
+.selected { background: #eff8e3 }
+td button:hover { background: #e4f0d7 }
+.active { box-shadow: inset 0 0 0 2px var(--green); color: var(--green); font-weight: 600 }
+#source { padding: 24px 5px; overflow-wrap: anywhere }
+#source div { padding: 12px 0; border-bottom: 1px solid var(--line) }
+#source div p { color: #42594e; margin-top: 5px; white-space: pre-wrap }
+.eyebrow { font: 600 11px/1.5 "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: .1em; color: #526a58 }
+small { margin-left: 12px }
+aside { padding: 23px }
+h2 { font: 400 30px/1.2 Georgia, serif; letter-spacing: -.04em; margin: 3px 0 18px }
+textarea { display: block; margin: 6px 0 10px; resize: vertical; width: 100%; padding: 13px; border: 1px solid #bdccbf; border-radius: 7px; line-height: 1.45 }
+.apply { background: var(--green); color: white; width: 100%; border-radius: 7px; font-weight: 600; padding: 11px }
+.apply:hover { background: #123e30 }
+#notice:not(:empty) { margin-top: 8px }
+#follow { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 20px; font-size: 15px }
+#follow .eyebrow { margin-bottom: 6px }
+footer { margin-top: 25px; max-width: 650px }
+@media(max-width: 870px) { .grid { grid-template-columns: 1fr; gap: 2px } }
+@media(max-width: 560px) {
+  main { width: 94% }
+  header { gap: 10px; padding: 0 4vw }
+  td button, th { font-size: 12px; padding: 8px 5px }
+  td button { min-height: 49px }
+  td:first-child button { padding-left: 9px }
+  aside { padding: 16px }
+  .intro { gap: 12px }
+  #progress { padding-left: 12px }
+}

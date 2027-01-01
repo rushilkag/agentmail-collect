@@ -1,0 +1,8 @@
+.env
+.env.*
+node_modules/
+demo.html
+.DS_Store
+collect.sqlite*
+live.sqlite*
+.local/

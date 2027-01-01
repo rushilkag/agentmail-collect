@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Venue quotes</title>
+  <style>/* styles */</style>
+</head>
+<body>
+  <header><button id="reset">Reset demo</button></header>
+  <main>
+    <h1>Venue quotes</h1>
+    <div class="intro">June 12 · Chicago <span id="progress"></span></div>
+    <div class="grid">
+      <section>
+        <div class="table-frame">
+          <table aria-label="Venue quotes">
+            <thead><tr><th>Venue</th><th>Fee</th><th>Guests</th><th>Available</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="source" aria-live="polite"></div>
+      </section>
+      <aside>
+        <p class="eyebrow">Simulate an email from</p>
+        <h2 id="venue"></h2>
+        <form>
+          <label for="body">Reply text</label>
+          <textarea id="body" rows="5" required></textarea>
+          <button class="apply" type="submit">Apply reply</button>
+          <p id="notice" role="status"></p>
+        </form>
+        <div id="follow"></div>
+      </aside>
+    </div>
+    <footer>Sample data only. The demo recognizes simple dollar amounts, guest counts and availability. Emails stay on this page and reset when you reload.</footer>
+  </main>
+  <script>/* app */</script>
+</body>
+</html>

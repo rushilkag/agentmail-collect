@@ -1,0 +1,11 @@
+{
+  "name": "collect-local-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build.ts",
+    "test": "bun test",
+    "demo": "bun src/cli.ts",
+    "live": "bun src/live.ts"
+  }
+}

@@ -1,0 +1,6 @@
+const bundle = await Bun.build({ entrypoints: ["src/app.ts"], format: "iife", target: "browser" })
+if (!bundle.success) throw new AggregateError(bundle.logs, "Demo build failed")
+const script = await bundle.outputs[0].text()
+const page = await Bun.file("src/index.html").text()
+const css = await Bun.file("src/style.css").text()
+await Bun.write("demo.html", page.replace("/* styles */", () => css).replace("/* app */", () => script))
