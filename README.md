@@ -4,4 +4,5 @@ This is **Collect**. Basically I came up with this idea when I was wedding plann
 
 This was built on [AgentMail](https://agentmail.to) and OpenAI extracts it.
 
-[Watch the demo](https://github.com/rushilkag/agentmail-collect/blob/main/demos/Venue-inbox-AI.mp4)
+
+[Watch the demo](https://rkagithala.vercel.app/collect-demo.mp4)
